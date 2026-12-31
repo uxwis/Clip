@@ -16,10 +16,25 @@
   <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Rust-stable-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust" />
   <img src="https://img.shields.io/badge/SQLite-FTS5-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite FTS5" />
+  <img src="https://img.shields.io/badge/license-MIT-2EA44F?style=flat-square" alt="License: MIT" />
 </p>
 
 <p align="center">
   <a href="#中文文档">简体中文</a> · <a href="#english-documentation">English</a>
+</p>
+
+## 界面预览 · Screenshots
+
+<p align="center">
+  <img src="docs/screenshot-list.png" alt="Clip 列表视图：侧栏 + 所见即所得 Markdown 编辑器（List view）" width="100%" />
+  <br />
+  <sub><strong>列表视图</strong> · List view — 侧栏、全文搜索与所见即所得编辑器</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshot-gallery.png" alt="Clip 图库视图：带封面的卡片网格（Gallery view）" width="100%" />
+  <br />
+  <sub><strong>图库视图</strong> · Gallery view — 带封面、摘要、标签与字数的卡片网格（<code>Ctrl + Shift + V</code> 切换）</sub>
 </p>
 
 ---
@@ -179,11 +194,11 @@ Clip 基于 Tauri 2，理论上具备跨平台能力，但目前仅针对 Window
 不会。没有任何专有格式：笔记是普通 `.md` 文本，图片是普通图片文件，删除 Clip 后依然可以用任何文本编辑器打开。
 
 **Clip 是开源软件吗？**
-本仓库公开可访问，但暂未附带开源许可证（LICENSE）文件。代码与资源的版权归作者所有；如需使用、分发或二次开发，请先通过 Issue 联系。
+是的。Clip 以 [MIT 许可证](LICENSE) 开源，你可以自由使用、修改与分发，只需保留版权声明与许可声明。
 
 ### 许可证
 
-本项目暂未声明开源许可证。除非另有说明，代码与文档版权归作者所有（All rights reserved）。欢迎通过 Issue 反馈问题或提出建议。
+本项目基于 [MIT 许可证](LICENSE) 开源，© 2026 uxwis。欢迎通过 Issue 反馈问题或提出建议。
 
 ---
 
@@ -339,11 +354,11 @@ Either open your synced vault with a cloud-drive app or any Markdown reader on i
 No. Notes are plain `.md` text and images are plain image files. Uninstall Clip and your notes remain fully readable in any text editor.
 
 **Is Clip open source?**
-The repository is publicly viewable, but no open-source license file has been attached yet. All code and assets remain © the author; please open an issue before reuse or redistribution.
+Yes. Clip is open source under the [MIT License](LICENSE) — you are free to use, modify, and distribute it, provided the copyright and permission notice are kept.
 
 ### License
 
-No open-source license is declared for this project yet. Unless stated otherwise, all code and documentation are copyright of the author (all rights reserved). Issues and suggestions are welcome.
+Released under the [MIT License](LICENSE). © 2026 uxwis. Issues and suggestions are welcome.
 
 ---
 
