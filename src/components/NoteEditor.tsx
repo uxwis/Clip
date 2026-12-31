@@ -1140,7 +1140,7 @@ export const NoteEditor: React.FC<NoteEditorProps> = ({
                       }}
                     >
                       <Download size={14} />
-                      <span>导出 (PDF / 长图 / MD)</span>
+                      <span>导出</span>
                     </button>
 
                     <div className="filter-pop-divider" />

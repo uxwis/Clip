@@ -1,0 +1,24 @@
+{
+  "name": "clip-ios-pwa",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Clip notes read-only PWA for iOS, syncing a ClipVault folder from personal OneDrive via Microsoft Graph.",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "@azure/msal-browser": "^4.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "typescript": "^5.8.0",
+    "vite": "^6.3.0"
+  }
+}

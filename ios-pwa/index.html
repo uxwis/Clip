@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 不使用 viewport-fit=cover：避免 iOS 主屏幕模式下内容钻到状态栏下方被系统渐变模糊盖住 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clip</title>
+    <meta name="theme-color" content="#f7f6f3" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Clip" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png" />
+    <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon-180.png" />
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <script>
+      // iOS「添加到主屏幕」对相对路径的 apple-touch-icon 偶发解析失败：解析为绝对地址
+      (function () {
+        var toAbs = function (selector) {
+          var el = document.querySelector(selector);
+          if (!el) return;
+          var href = el.getAttribute('href');
+          if (href) el.setAttribute('href', new URL(href, document.baseURI).href);
+        };
+        toAbs('link[rel="apple-touch-icon"]');
+        toAbs('link[rel="apple-touch-icon-precomposed"]');
+        toAbs('link[rel="manifest"]');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   Download,
   FileArchive,
+  FileText,
   HardDrive,
   History,
   Image as ImageIcon,
@@ -374,29 +375,29 @@ export const SnapshotModal: React.FC<SnapshotModalProps> = ({
 };
 
 interface ExportModalProps {
-  noteTitle: string;
   exporting?: boolean;
   onClose: () => void;
   onExportPdf: () => void;
   onExportLongImage: () => void;
   onExportMarkdownBundle: () => void;
+  onExportDocx: () => void;
 }
 
 export const ExportModal: React.FC<ExportModalProps> = ({
-  noteTitle,
   exporting = false,
   onClose,
   onExportPdf,
   onExportLongImage,
   onExportMarkdownBundle,
+  onExportDocx,
 }) => {
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card modal-compact" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-card modal-compact export-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div className="modal-title-group">
             <Download size={18} />
-            <h3>导出：{noteTitle}</h3>
+            <h3>导出</h3>
           </div>
           <button type="button" className="icon-btn" onClick={onClose}>
             <X size={16} />
@@ -411,10 +412,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             onClick={onExportPdf}
           >
             <Printer size={18} />
-            <div>
-              <div className="export-card-title">直接导出 PDF</div>
-              <div className="export-card-desc">跳过预览直接生成 PDF 文件，保留舒适页边距</div>
-            </div>
+            <div className="export-card-title">导出 PDF</div>
           </button>
           <button
             type="button"
@@ -423,10 +421,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             onClick={onExportLongImage}
           >
             <ImageIcon size={18} />
-            <div>
-              <div className="export-card-title">导出长图 (PNG)</div>
-              <div className="export-card-desc">高清整篇长图渲染，适合手机分享与保存</div>
-            </div>
+            <div className="export-card-title">导出长图 (PNG)</div>
+          </button>
+          <button
+            type="button"
+            className="export-card"
+            disabled={exporting}
+            onClick={onExportDocx}
+          >
+            <FileText size={18} />
+            <div className="export-card-title">导出 Word 文档 (.docx)</div>
           </button>
           <button
             type="button"
@@ -435,10 +439,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             onClick={onExportMarkdownBundle}
           >
             <FileArchive size={18} />
-            <div>
-              <div className="export-card-title">导出 Markdown 打包</div>
-              <div className="export-card-desc">复制 .md 与关联图片附件至指定目录</div>
-            </div>
+            <div className="export-card-title">导出 Markdown</div>
           </button>
         </div>
       </div>

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { open as openDialog, save as saveDialog } from '@tauri-apps/plugin-dialog';
-import { toPng } from 'html-to-image';
+import { toPng } from './lib/htmlToImage/index';
 import { NoteList } from './components/NoteList';
 import { NoteEditor } from './components/NoteEditor';
 import { NoteGallery } from './components/NoteGallery';
@@ -41,7 +41,7 @@ const LONG_IMAGE_CSS = `
   color: #23211f;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Segoe UI', sans-serif;
   font-size: 15.5px;
-  line-height: 1.8;
+  line-height: 1.6;
   padding: 56px 60px 44px;
 }
 .clip-longimg-root * { box-sizing: border-box; }
@@ -56,19 +56,21 @@ const LONG_IMAGE_CSS = `
   color: #1f1e1c;
 }
 .clip-longimg-root .clip-longimg-body > :first-child { margin-top: 0; }
-.clip-longimg-root p { margin: 0 0 0.85em; }
-.clip-longimg-root h1 { font-size: 1.6em; margin: 1.1em 0 0.45em; line-height: 1.35; }
-.clip-longimg-root h2 { font-size: 1.32em; margin: 1.1em 0 0.4em; line-height: 1.4; }
-.clip-longimg-root h3 { font-size: 1.12em; margin: 1em 0 0.35em; }
-.clip-longimg-root h4 { font-size: 1em; margin: 0.9em 0 0.3em; }
+.clip-longimg-root p { margin: 0 0 0.9em; }
+.clip-longimg-root h1 { font-size: 1.6em; margin: 0.9em 0 0.45em; line-height: 1.3; }
+.clip-longimg-root h2 { font-size: 1.32em; margin: 0.85em 0 0.4em; line-height: 1.35; }
+.clip-longimg-root h3 { font-size: 1.12em; margin: 0.75em 0 0.35em; }
+.clip-longimg-root h4 { font-size: 1em; margin: 0.7em 0 0.3em; }
 .clip-longimg-root strong { font-weight: 700; }
 .clip-longimg-root a { color: #c0394b; text-decoration: none; border-bottom: 1px solid rgba(192, 57, 75, 0.3); }
 .clip-longimg-root blockquote {
   border-left: 3px solid #e04f5f;
   margin: 14px 0;
-  padding: 2px 16px;
-  color: #6f6a62;
+  padding: 0 16px;
+  color: #767168;
 }
+.clip-longimg-root blockquote > :first-child { margin-top: 0; }
+.clip-longimg-root blockquote > :last-child { margin-bottom: 0; }
 .clip-longimg-root pre {
   background: #f7f7f7;
   padding: 14px 16px;
@@ -89,8 +91,9 @@ const LONG_IMAGE_CSS = `
 }
 .clip-longimg-root pre code { background: transparent; padding: 0; font-size: 13px; }
 .clip-longimg-root img { max-width: 100%; border-radius: 9px; margin: 12px 0; display: block; }
-.clip-longimg-root ul, .clip-longimg-root ol { margin: 0 0 0.8em; padding-left: 1.5em; }
-.clip-longimg-root li { margin: 0.25em 0; }
+.clip-longimg-root ul, .clip-longimg-root ol { margin: 0 0 0.9em; padding-left: 1.35em; }
+.clip-longimg-root li { margin: 0.18em 0; }
+.clip-longimg-root li > ul, .clip-longimg-root li > ol { margin: 0.1em 0 0; padding-left: 1.35em; }
 .clip-longimg-root ul[data-type='taskList'] { list-style: none; padding-left: 2px; }
 .clip-longimg-root ul[data-type='taskList'] li { position: relative; padding-left: 24px; }
 .clip-longimg-root ul[data-type='taskList'] li::before {
@@ -102,7 +105,7 @@ const LONG_IMAGE_CSS = `
 }
 .clip-longimg-root ul[data-type='taskList'] li[data-checked='true']::before { content: '☑'; color: #e04f5f; }
 .clip-longimg-root ul[data-type='taskList'] li[data-checked='true'] { color: #9a948a; }
-.clip-longimg-root hr { border: none; border-top: 1px solid #eeeeee; margin: 22px 0; }
+.clip-longimg-root hr { border: none; border-top: 1px solid #eeeeee; margin: 24px 0; }
 .clip-longimg-root s { color: #9a948a; }
 .clip-longimg-root div[data-type='callout'] {
   border-radius: 9px;
@@ -211,6 +214,19 @@ function escapeExportHtml(text: string): string {
 
 function sanitizeFileName(name: string): string {
   return name.replace(/[\\/:*?"<>|]/g, '_').trim() || '无标题笔记';
+}
+
+/** 笔记中是否引用了需要随文档一起导出的本地图片附件 */
+function noteHasLocalImages(markdown: string): boolean {
+  const imageRe = /!\[[^\]]*\]\(([^)\s]+)\)/g;
+  let match: RegExpExecArray | null;
+  while ((match = imageRe.exec(markdown)) !== null) {
+    const src = match[1].trim();
+    if (!/^(https?:|data:|asset:)/i.test(src)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 async function renderLongImageDataUrl(note: NoteDetail, vaultPath: string): Promise<string> {
@@ -955,10 +971,24 @@ export const App: React.FC = () => {
   const handleExportMarkdownBundle = useCallback(async () => {
     if (!activeNote) return;
     try {
+      if (!noteHasLocalImages(activeNote.content)) {
+        const outPath = await saveDialog({
+          defaultPath: `${sanitizeFileName(activeNote.meta.title)}.md`,
+          filters: [{ name: 'Markdown 文档', extensions: ['md'] }],
+        });
+        if (!outPath) return;
+        await invoke('export_note_markdown_file', {
+          noteId: activeNote.meta.id,
+          outputPath: outPath,
+        });
+        setShowExport(false);
+        showToast(`已导出 Markdown：${outPath}`);
+        return;
+      }
       const dest = await openDialog({
         directory: true,
         multiple: false,
-        title: '选择 Markdown 打包导出目录',
+        title: '选择 Markdown 导出目录（将连同图片附件一起导出）',
       });
       if (typeof dest === 'string' && dest) {
         const outDir = await invoke<string>('export_note_bundle', {
@@ -969,9 +999,33 @@ export const App: React.FC = () => {
         showToast(`已导出 Markdown 包至 ${outDir}`);
       }
     } catch (err) {
-      console.error('Export bundle failed:', err);
+      console.error('Export markdown failed:', err);
+      showToast('导出 Markdown 失败');
     }
   }, [activeNote, showToast]);
+
+  const handleExportDocx = useCallback(async () => {
+    if (!activeNote || exporting) return;
+    setExporting(true);
+    try {
+      const outPath = await saveDialog({
+        defaultPath: `${sanitizeFileName(activeNote.meta.title)}.docx`,
+        filters: [{ name: 'Word 文档', extensions: ['docx'] }],
+      });
+      if (!outPath) return;
+      await invoke('export_note_docx', {
+        noteId: activeNote.meta.id,
+        outputPath: outPath,
+      });
+      setShowExport(false);
+      showToast(`已导出 Word 文档：${outPath}`);
+    } catch (err) {
+      console.error('Export docx failed:', err);
+      showToast(typeof err === 'string' ? `导出 Word 失败：${err}` : '导出 Word 失败');
+    } finally {
+      setExporting(false);
+    }
+  }, [activeNote, exporting, showToast]);
 
   const handleCreateFolder = useCallback(
     async (folderName: string) => {
@@ -1402,12 +1456,12 @@ export const App: React.FC = () => {
 
       {showExport && activeNote && (
         <ExportModal
-          noteTitle={activeNote.meta.title}
           exporting={exporting}
           onClose={() => setShowExport(false)}
           onExportPdf={() => void handleExportPdf()}
           onExportLongImage={() => void handleExportLongImage()}
           onExportMarkdownBundle={() => void handleExportMarkdownBundle()}
+          onExportDocx={() => void handleExportDocx()}
         />
       )}
 

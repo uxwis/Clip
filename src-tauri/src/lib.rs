@@ -1,4 +1,5 @@
 pub mod db;
+pub mod docx;
 pub mod import;
 pub mod models;
 pub mod parser;
@@ -17,7 +18,8 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{AppHandle, Emitter, Manager, State};
 use vault::{
     app_data_dir, build_snapshot, create_folder, create_note, default_vault_dir,
-    empty_trash, ensure_vault_initialized, export_markdown_bundle, index_db_path, load_config,
+    empty_trash, ensure_vault_initialized, export_markdown_bundle, export_note_docx as export_note_docx_file,
+    export_note_markdown_file as export_note_markdown_to_file, index_db_path, load_config,
     read_note_detail, rebuild_vault_index, rename_or_move_note, resolve_conflict, restore_note,
     save_config, save_image_asset, save_note, trash_note, write_file_atomic, SelfWriteTracker,
 };
@@ -402,6 +404,28 @@ fn export_note_bundle(
 }
 
 #[tauri::command]
+fn export_note_markdown_file(
+    note_id: String,
+    output_path: String,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    let root = state.vault_root.lock().map_err(|e| e.to_string())?.clone();
+    let db = state.db.lock().map_err(|e| e.to_string())?;
+    export_note_markdown_to_file(&root, &db, &note_id, PathBuf::from(output_path).as_path())
+}
+
+#[tauri::command]
+fn export_note_docx(
+    note_id: String,
+    output_path: String,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    let root = state.vault_root.lock().map_err(|e| e.to_string())?.clone();
+    let db = state.db.lock().map_err(|e| e.to_string())?;
+    export_note_docx_file(&root, &db, &note_id, PathBuf::from(output_path).as_path())
+}
+
+#[tauri::command]
 fn get_app_version() -> String {
     env!("CARGO_PKG_VERSION").to_string()
 }
@@ -638,6 +662,8 @@ pub fn run() {
             resolve_note_conflict,
             get_note_snapshots,
             export_note_bundle,
+            export_note_markdown_file,
+            export_note_docx,
             save_binary_file,
             export_note_pdf,
             import_files,

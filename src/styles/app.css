@@ -1847,6 +1847,20 @@ body.is-dragging-block * {
   width: min(440px, 92vw);
 }
 
+.export-modal-card {
+  width: min(360px, 92vw);
+  border: none;
+}
+
+.export-modal-card .export-card {
+  padding: 16px 14px;
+  border: none;
+}
+
+.export-modal-card .export-card:hover {
+  background: var(--bg-hover);
+}
+
 .modal-header {
   display: flex;
   align-items: center;

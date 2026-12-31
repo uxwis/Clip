@@ -1420,6 +1420,33 @@ pub fn export_markdown_bundle(
     Ok(bundle_dir.to_string_lossy().to_string())
 }
 
+/// 直接导出单个 Markdown 文件（适用于不含本地图片附件的笔记）。
+pub fn export_note_markdown_file(
+    vault_root: &Path,
+    db: &IndexDb,
+    note_id: &str,
+    output_path: &Path,
+) -> Result<(), String> {
+    let (rel, trashed) = resolve_note_locator(vault_root, db, note_id)?;
+    let full_path = note_full_path(vault_root, &rel, trashed)?;
+    let (_meta, body, _) = parse_note_at(vault_root, &full_path, &rel, trashed)?;
+    write_file_atomic(output_path, body.as_bytes())
+}
+
+/// 导出 Word (.docx) 文档，本地图片会嵌入文档内部。
+pub fn export_note_docx(
+    vault_root: &Path,
+    db: &IndexDb,
+    note_id: &str,
+    output_path: &Path,
+) -> Result<(), String> {
+    let (rel, trashed) = resolve_note_locator(vault_root, db, note_id)?;
+    let full_path = note_full_path(vault_root, &rel, trashed)?;
+    let (meta, body, _) = parse_note_at(vault_root, &full_path, &rel, trashed)?;
+    let bytes = crate::docx::build_docx(vault_root, &meta.title, &body)?;
+    write_file_atomic(output_path, &bytes)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
